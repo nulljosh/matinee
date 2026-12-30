@@ -1,6 +1,6 @@
 # Matinee
 
-Short films they never made. Each one is an original story in the style of one director, and every frame is drawn in code. No cameras, no video files, no AI pictures.
+Short films they never made. Each one is an original story in the style of one director, and every frame is drawn in code. No cameras, no video files, no image generators.
 
 ![The Office of Lost Umbrellas](docs/demo.gif)
 
@@ -9,6 +9,7 @@ The page plays the film and shows how it works as it runs: the shot, the script,
 | Film | In the style of | Length |
 |---|---|---|
 | The Office of Lost Umbrellas | Wes Anderson | 1:36 |
+| With the Lid | Quentin Tarantino | 1:57 |
 
 ## How a film is made
 

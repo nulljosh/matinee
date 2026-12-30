@@ -31,17 +31,19 @@ def until(page, js, seconds=12):
         time.sleep(.15)
     return False
 E = "document.getElementById"
-def visit(n, w, h, zoom=1): ask("open", n, url=url, w=w, h=h, zoom=zoom, script=QUIET); return until(n, "window.ready === true", 20)
+def visit(n, w, h, film="umbrellas", zoom=1): ask("open", n, url=f"{url}?film={film}", w=w, h=h, zoom=zoom, script=QUIET); return until(n, "window.ready === true", 20)
 FAST = "(()=>{const t=[],f=film,n=60;for(let i=0;i<n;i++){const a=performance.now();f.seek(%s+i/30);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return Math.round(t[n*.9|0]*10)/10})()"
-for n, name, w, h in ((1, "desk", 1280, 900), (2, "phone", 390, 844)):
+TEST = {"umbrellas": (37.5, "Pym It was my wife's.", 48, (6, 14, 48, 86), 9, 22), "lid": (79.8, "Loretta Which Sunday, Glen?", 64, (3, 13, 30, 76), 8, 20)}
+for n, (film, name, w, h) in enumerate([(f, d, w, h) for f in TEST for d, w, h in (("desk", 1280, 900), ("phone", 390, 844))], 10):
+    jump, words, rig, busy, row, past = TEST[film]; name = f"{film}-{name}"
     J = lambda js: ask("eval", n, js=js); shot = lambda i: ask("shot", n, out=f"{SHOTS}/{name}-{i}.jpg"); now = lambda: J("film.now")
-    check(visit(n, w, h), f"{name}: the film loads"); time.sleep(.3); shot(1)
+    check(visit(n, w, h, film), f"{name}: the film loads"); time.sleep(.3); shot(1)
     J(f"{E}('play').click()"); check(until(n, "film.now > .5 && film.now < 5"), f"{name}: plays from the start ({now():.1f}s)")
-    J("film.seek(37.5)"); check(until(n, "film.now > 38 && film.now < 41"), f"{name}: jumping ahead works ({now():.1f}s)"); check(J("document.querySelector('#script .on').textContent") == "Pym It was my wife's.", f"{name}: the script follows"); shot(2)
-    J(f"{E}('rig').click()"); J("film.seek(48)"); time.sleep(.5); shot(3); check(int(J(f"{E}('sym').textContent")[:-1]) > 5, f"{name}: symmetry is measured ({J(E + chr(40) + chr(39) + 'sym' + chr(39) + ').textContent')})"); J("film.stop()"); J(f"{E}('rig').click()")
-    for t in (6, 14, 48, 86): ms = J(FAST % t); check(ms < 33, f"{name}: a frame at {t}s takes {ms} ms")
-    J("film.seek(95.2)"); J("film.play()"); check(until(n, "!film.playing", 4), f"{name}: stops at the end"); J("film.play()"); check(until(n, "film.playing && film.now < 3", 3), f"{name}: plays again after the end"); J("film.stop()")
-    J("document.querySelectorAll('#script li')[9].click()"); check(until(n, "film.playing && film.now > 22", 3), f"{name}: a script line jumps to its place"); J("film.stop()")
+    J(f"film.seek({jump})"); check(until(n, f"film.now > {jump + .3} && film.now < {jump + 4}"), f"{name}: jumping ahead works ({now():.1f}s)"); check(J("document.querySelector('#script .on').textContent") == words, f"{name}: the script follows"); shot(2)
+    J(f"{E}('rig').click()"); J(f"film.seek({rig})"); time.sleep(.5); shot(3); check(int(J(f"parseInt({E}('sym').textContent)")) > 2, f"{name}: the live number moves ({J(E + chr(40) + chr(39) + 'sym' + chr(39) + ').textContent')})"); J("film.stop()"); J(f"{E}('rig').click()")
+    for t in busy: ms = J(FAST % t); check(ms < 33, f"{name}: a frame at {t}s takes {ms} ms")
+    J("film.seek(film.F.len - .8)"); J("film.play()"); check(until(n, "!film.playing", 4), f"{name}: stops at the end"); J("film.play()"); check(until(n, "film.playing && film.now < 3", 3), f"{name}: plays again after the end"); J("film.stop()")
+    J("document.querySelectorAll('#script li')[%d].click()" % row); check(until(n, f"film.playing && film.now > {past}", 3), f"{name}: a script line jumps to its place"); J("film.stop()")
     J("scrollTo(0, 99999)"); time.sleep(.5); shot(4); check(J("document.documentElement.scrollWidth <= innerWidth"), f"{name}: nothing hangs off the side"); e = J("errs"); check(not e, f"{name}: no errors {e[:3]}"); ask("close", n)
 if "--card" in sys.argv:
     ask("open", 4, url=url + "icon.svg", w=512, h=512, zoom=1, script=""); ask("shot", 4, out=f"{SHOTS}/touch.png"); subprocess.run(["sips", "-z", "512", "512", f"{SHOTS}/touch.png", "--out", f"{HERE}/web/touch.png"], check=True, stdout=subprocess.DEVNULL)

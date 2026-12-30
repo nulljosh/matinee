@@ -6,7 +6,10 @@ for f in films:
     js = open(f"web/films/{f}.js").read()
     for e in ("mp3", "json"): os.path.exists(f"web/audio/{f}.{e}") or bad.append(f"{f}: no audio/{f}.{e}")
     f"films/{f}.js" in page or bad.append(f"{f}: not on the page"); f"FILMS.{f}" in js or bad.append(f"{f}: not in FILMS")
-    beats = [float(x) for x in re.findall(r"\bd: ([\d.]+),", js)]; sum(beats) % 2 and bad.append(f"{f}: {sum(beats)}s does not end on a bar line")
+    beats = [float(x) for x in re.findall(r"\bd: ([\d.]+),", js)]; bar = float((re.search(r'bar: ([\d.]+)', js) or [0, 2])[1]); at = 0
+    for b in beats:
+        at += b; at % bar and bad.append(f"{f}: a cut at {at}s is not on a bar line")
+    sum(beats) % bar and bad.append(f"{f}: {sum(beats)}s does not end on a bar line")
     len(json.load(open(f"web/audio/{f}.json"))["tracks"]) or bad.append(f"{f}: empty score")
 for f in glob.glob("web/**/*.js", recursive=True) + glob.glob("web/*.html"):
     s = open(f).read(); re.search(r"/Users/|@gmail|localhost", s) and bad.append(f"{f}: private or local text"); "\u2014" in s and bad.append(f"{f}: em dash")

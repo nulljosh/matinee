@@ -12,7 +12,8 @@ Original short films drawn in code, each in the style of one director, and the p
 - Made-up people only. Never a real actor's face or voice, and never a director's own characters, props or scenes.
 - Say "in the style of", never "by".
 - A frame depends only on the time. No state, no `Math.random()`: use `rnd()`.
-- 120 beats a minute, and every cut on a bar line.
+- Every cut lands on a bar line. `check.py` tests it.
+- `tinny.py` must say ok before a film goes on the page. Each film's tone is in `score/<name>.eq`.
 
 ## Traps
 - The music engine lives in the `mixtape` studio and starts a quarter of a second late. `mix.sh` cuts that off.

@@ -1,7 +1,7 @@
 """Films a film: draws every frame in a hidden Safari view and adds the sound. python3 tools/film.py umbrellas out.mp4 [--gif from to]"""
 import base64, functools, http.server, json, os, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); film, out = sys.argv[1:3]; gif = "--gif" in sys.argv; a, b = map(float, sys.argv[-2:]) if gif else (0, 0)
-FPS, WIDE = (10, 560) if gif else (24, 1440)
+FPS, WIDE = (10, 560) if gif else (24, 1200)
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -19,9 +19,13 @@ def ask(op, **k):
 ask("open", url=f"http://127.0.0.1:{srv.server_port}/set", w=300, h=200, zoom=1, script="")
 while not (length := ask("eval", js="window.done || 0")): time.sleep(.1)
 first, last = (int(a * FPS), int(b * FPS)) if gif else (0, int(length * FPS)); src = ["-f", "mjpeg", "-framerate", str(FPS), "-i", "-"]
-made = ["-vf", "split[x][y];[x]palettegen=max_colors=128:stats_mode=diff[p];[y][p]paletteuse=dither=none:diff_mode=rectangle"] if gif else ["-i", f"{HERE}/web/audio/{film}.mp3", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest"]
-v = subprocess.Popen(["ffmpeg", "-y", "-v", "error", *src, *made, out], stdin=subprocess.PIPE); t0 = time.time()
+made = ["-vf", "split[x][y];[x]palettegen=max_colors=128:stats_mode=diff[p];[y][p]paletteuse=dither=none:diff_mode=rectangle"] if gif else ["-i", f"{HERE}/web/audio/{film}.mp3", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest"]
+part = f"{os.path.splitext(out)[0]}.{os.getpid()}{os.path.splitext(out)[1]}"   # its own file until it is finished and checked
+v = subprocess.Popen(["ffmpeg", "-y", "-v", "error", *src, *made, part], stdin=subprocess.PIPE); t0 = time.time()
 for i in range(first, last, 12):
     for f in ask("eval", js=f"shoot({i},{min(12, last - i)})"): v.stdin.write(base64.b64decode(f))
     if i % 240 == 0: print(f"{i - first}/{last - first} frames, {time.time() - t0:.0f}s", flush=True)
-v.stdin.close(); v.wait(); p.stdin.close(); print("FILMED", out, f"{os.path.getsize(out) / 1e6:.1f} MB")
+v.stdin.close(); v.wait(); p.stdin.close()
+got = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", part], capture_output=True, text=True)
+if got.stderr.strip() or (not gif and int(got.stdout.strip().strip(",")) != last - first): sys.exit(f"BROKEN {part}: {got.stdout.strip()} frames of {last - first} {got.stderr[:200]}")
+os.replace(part, out); print("FILMED", out, f"{os.path.getsize(out) / 1e6:.1f} MB")
