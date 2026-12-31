@@ -16,6 +16,6 @@ Original short films drawn in code, each in the style of one director, and the p
 - `tinny.py` must say ok before a film goes on the page. Each film's tone is in `score/<name>.eq`.
 
 ## Traps
-- The music engine lives in the `mixtape` studio and starts a quarter of a second late. `mix.sh` cuts that off.
+- The music engine lives in the `studio` repo and starts a quarter of a second late. `mix.sh` cuts that off.
 - `still()` keeps the last 90 drawings. Give each still picture its own key.
 - Safari won't play audio without range requests. `web/worker.js` answers them.
