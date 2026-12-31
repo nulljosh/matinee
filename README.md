@@ -12,6 +12,7 @@ The page plays the film and shows how it works as it runs: the shot, the script,
 | With the Lid | Quentin Tarantino | 1:57 |
 | Four Minutes Fast | David Fincher | 1:36 |
 | Soft Boiled | Christopher Nolan | 1:42 |
+| The Deep End | James Cameron | 1:48 |
 
 ## How a film is made
 
